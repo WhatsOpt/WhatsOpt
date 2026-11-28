@@ -16,7 +16,7 @@ class AnalysisExportsController < ApplicationController
     with_run = true
 
     mda = Analysis.find(mda_id)
-    authorize mda
+    authorize mda, :show?
 
     if format == "openmdao"
       ogen = WhatsOpt::OpenmdaoGenerator.new(mda, whatsopt_url: whatsopt_url,

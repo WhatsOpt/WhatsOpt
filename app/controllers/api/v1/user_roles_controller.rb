@@ -5,6 +5,7 @@ class Api::V1::UserRolesController < Api::ApiController
   def index
     if params[:query]
       mda = Analysis.find(params[:query][:analysis_id])
+      authorize mda, :show?
       case params[:query][:select]
       when "members"
         json_response policy_scope(User).with_any_role(name: :member, resource: mda)

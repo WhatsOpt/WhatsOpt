@@ -59,7 +59,7 @@ class AnalysesController < ApplicationController
     else
       if params[:mda_id]
         @orig_mda = Analysis.find(params[:mda_id])
-        authorize @orig_mda
+        authorize @orig_mda, :show?
         @mda = @orig_mda.create_copy!
         action = Journal::COPY_ACTION
       else

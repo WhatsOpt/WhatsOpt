@@ -173,6 +173,15 @@ class AnalysesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [], copy.members  # cicav public
   end
 
+  test "should not make a copy of an analysis user cannot see" do
+    private_mda = analyses(:fast)  # private, owned by user2
+    assert_no_difference("Analysis.count") do
+      post mdas_url, params: { mda_id: private_mda.id }
+    end
+    assert_redirected_to root_path
+    assert_equal "You are not authorized to perform this action.", flash[:error]
+  end
+
   test "should make a copy of a nested analysis" do
     sign_out users(:user1)
     user2 = users(:user2)

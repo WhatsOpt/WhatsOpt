@@ -33,6 +33,15 @@ class ExportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "should not export an analysis user cannot see" do
+    private_mda = analyses(:fast)  # private, owned by user2
+    [:openmdao, :gemseo, :cmdows, :html].each do |format|
+      get mda_exports_new_url(mda_id: private_mda.id, format: format)
+      assert_redirected_to root_path
+      assert_equal "You are not authorized to perform this action.", flash[:error]
+    end
+  end
+
   test "should redicrect in case of cmdows validation failed" do
     get mda_exports_new_url(mda_id: @mda.id, format: :cmdows)
     assert_response :redirect

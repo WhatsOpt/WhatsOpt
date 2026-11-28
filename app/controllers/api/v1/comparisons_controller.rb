@@ -11,8 +11,8 @@ class Api::V1::ComparisonsController < Api::ApiController
     mda = Analysis.find(mda_id)
     other = Analysis.find(other_mda_id)
 
-    authorize mda
-    authorize other
+    authorize mda, :show?
+    authorize other, :show?
 
     diff = WhatsOpt::AnalysisDiff.compare(other, mda)
 

@@ -17,6 +17,12 @@ class Api::V1::UserRolesControllerTest < ActionDispatch::IntegrationTest
     assert_equal [user3, user4].map { |u| { "id" => u.id, "login" => u.login } }, resp
   end
 
+  test "should not search for members of an analysis user cannot see" do
+    private_mda = analyses(:fast)  # private, owned by user2
+    get api_v1_user_roles_url(query: { analysis_id: private_mda.id, select: :members }), as: :json, headers: @auth_headers
+    assert_response :unauthorized
+  end
+
   test "should search for co_owners" do
     get api_v1_user_roles_url(query: { analysis_id: @mda.id, select: :co_owners }), as: :json, headers: @auth_headers
     assert_response :success
