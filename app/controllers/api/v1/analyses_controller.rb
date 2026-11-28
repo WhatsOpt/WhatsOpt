@@ -37,21 +37,14 @@ class Api::V1::AnalysesController < Api::V1::ApiMdaUpdaterController
   def create
     if params[:format] == "xdsm"  # wop show <openmdao_pb.py>
       skip_authorization
-      xdsm = nil
-      Analysis.remove_connection
+      # anonymous endpoint: bound the work done for a request
+      attrs = mda_params.to_h
+      err = WhatsOpt::XdsmRequest.size_error(attrs, Rails.configuration.x.xdsm_limits)
+      return json_response({ message: err }, :content_too_large) if err
 
-      ActiveRecord::Base.connected_to(role: :writing, shard: :scratch) do
-        Analysis.transaction do
-          xdsm = Rails.cache.fetch(mda_params.to_h.deep_sort!) do
-            Rails.logger.debug ">>> XDSM request cache miss"
-            Rails.logger.debug ">>> XDSM creation..."
-            mda = create_nested_analysis
-            mda.init_journal(current_user)
-            Rails.logger.debug ">>> XDSM depth=#{mda.depth}"
-            mda.to_xdsm_json
-          end
-          raise ActiveRecord::Rollback  # no need to keep saved analyses in scratch database
-        end
+      xdsm = Rails.configuration.x.xdsm_cache.fetch(WhatsOpt::XdsmRequest.cache_key(attrs)) do
+        Rails.logger.debug ">>> XDSM request cache miss"
+        create_transient_xdsm
       end
 
       json_response xdsm, :ok
@@ -103,6 +96,23 @@ class Api::V1::AnalysesController < Api::V1::ApiMdaUpdaterController
   end
 
   protected
+    # create analysis in scratch database to get its XDSM, then discard it
+    def create_transient_xdsm
+      xdsm = nil
+      Analysis.remove_connection
+      ActiveRecord::Base.connected_to(role: :writing, shard: :scratch) do
+        Analysis.transaction do
+          Rails.logger.debug ">>> XDSM creation..."
+          mda = create_nested_analysis
+          mda.init_journal(current_user)
+          Rails.logger.debug ">>> XDSM depth=#{mda.depth}"
+          xdsm = mda.to_xdsm_json
+          raise ActiveRecord::Rollback  # no need to keep saved analyses in scratch database
+        end
+      end
+      xdsm
+    end
+
     def create_nested_analysis
       mda = Analysis.create_nested_analyses(mda_params)
       mda.save!

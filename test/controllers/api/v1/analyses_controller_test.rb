@@ -77,6 +77,48 @@ class Api::V1::AnalysesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  def tiny_xdsm_attrs
+    { "name" => "Tiny", "disciplines_attributes" => [
+      { "name" => "__DRIVER__", "variables_attributes" => [
+        { "name" => "x", "io_mode" => "out", "type" => "Float", "shape" => "1", "units" => "", "desc" => "" },
+        { "name" => "y", "io_mode" => "in", "type" => "Float", "shape" => "1", "units" => "", "desc" => "" }] },
+      { "name" => "Disc", "variables_attributes" => [
+        { "name" => "x", "io_mode" => "in", "type" => "Float", "shape" => "1", "units" => "", "desc" => "" },
+        { "name" => "y", "io_mode" => "out", "type" => "Float", "shape" => "1", "units" => "", "desc" => "" }] }
+    ] }
+  end
+
+  test "should refuse xdsm request exceeding limits without creating anything" do
+    limits = Rails.configuration.x.xdsm_limits
+    orig = limits.dup
+    limits.merge!(max_disciplines: 1)
+    assert_no_difference("Analysis.count") do
+      post api_v1_mdas_url(format: "xdsm"), params: { analysis: tiny_xdsm_attrs }, as: :json
+    end
+    assert_response :content_too_large
+    assert_match(/disciplines exceeds 1/, JSON.parse(response.body)["message"])
+    ActiveRecord::Base.connected_to(role: :writing, shard: :scratch) do
+      assert_equal 0, Analysis.count
+    end
+  ensure
+    limits.replace(orig)
+  end
+
+  test "should serve xdsm from bounded cache" do
+    orig = Rails.configuration.x.xdsm_cache
+    cache = Rails.configuration.x.xdsm_cache = ActiveSupport::Cache::MemoryStore.new(size: 1.megabyte)
+    post api_v1_mdas_url(format: "xdsm"), params: { analysis: tiny_xdsm_attrs }, as: :json
+    assert_response :success
+    key = WhatsOpt::XdsmRequest.cache_key(tiny_xdsm_attrs)
+    assert cache.exist?(key)
+    cache.write(key, { "cached" => true })
+    post api_v1_mdas_url(format: "xdsm"), params: { analysis: tiny_xdsm_attrs }, as: :json
+    assert_response :success
+    assert_equal({ "cached" => true }, JSON.parse(response.body))
+  ensure
+    Rails.configuration.x.xdsm_cache = orig
+  end
+
   test "should update a mda" do
     put api_v1_mda_url(@mda), params: { analysis: { name: "TestNewName" }, requested_at: Time.now }, as: :json, headers: @auth_headers
     assert_response :success

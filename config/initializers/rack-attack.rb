@@ -47,6 +47,38 @@ class Rack::Attack
     end
   end
 
+  ### Bound the anonymous XDSM endpoint (wop show) ###
+
+  # POST /api/v1/analyses.xdsm (or ?format=xdsm), possibly under relative_url_root.
+  # Only the query string is read: the body must not be parsed here.
+  def self.xdsm_request?(req)
+    req.post? &&
+      (req.path.end_with?("/api/v1/analyses.xdsm") ||
+       (req.path.end_with?("/api/v1/analyses") && req.GET["format"] == "xdsm"))
+  end
+
+  def self.xdsm_limits
+    Rails.configuration.x.xdsm_limits
+  end
+
+  # Reject large bodies before Rails parses them (unknown length is rejected too)
+  blocklist("xdsm/body_size") do |req|
+    xdsm_request?(req) && (req.content_length.nil? || req.content_length.to_i > xdsm_limits[:max_body_bytes])
+  end
+
+  throttle("xdsm/ip", limit: proc { xdsm_limits[:requests_per_minute] }, period: 1.minute) do |req|
+    req.ip if xdsm_request?(req)
+  end
+
+  self.blocklisted_responder = lambda do |req|
+    if req.env["rack.attack.matched"] == "xdsm/body_size"
+      message = "XDSM request body should not exceed #{xdsm_limits[:max_body_bytes]} bytes"
+      [413, { "content-type" => "application/json" }, [{ message: message }.to_json]]
+    else
+      [403, { "content-type" => "text/plain" }, ["Forbidden\n"]]
+    end
+  end
+
   # Track requests from a special user agent.
   track("wop") do |req|
     req.user_agent && req.user_agent.include?("wop")

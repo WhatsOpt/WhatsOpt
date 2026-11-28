@@ -3,6 +3,13 @@ defaults: &defaults
   restrict_access: false 
   python_cmd:  python
   thrift_cmd:  thrift
+  # Limits of the anonymous XDSM endpoint used by `wop show` (defaults below)
+  # xdsm_limits:
+  #   max_body_bytes: 5242880
+  #   max_disciplines: 500
+  #   max_variables: 20000
+  #   max_depth: 10
+  #   requests_per_minute: 30
 
 development:
   <<: *defaults
