@@ -10,6 +10,16 @@ class VariableTest < ActiveSupport::TestCase
     assert var.active
   end
 
+  test "should have a known type" do
+    disc = disciplines(:geometry)
+    [Variable::FLOAT_T, Variable::INTEGER_T, Variable::STRING_T].each do |type|
+      var = Variable.new(name: "test", io_mode: Variable::IN, discipline: disc, type: type)
+      var.valid?
+      assert_empty var.errors[:type], type
+    end
+    assert_not Variable.new(name: "test", io_mode: Variable::IN, discipline: disc, type: "Float\nimport os").valid?
+  end
+
   test "should be invalid if bad-formed shape" do
     var = Variable.new(name: "test", io_mode: Variable::IN, shape: "shape")
     assert_not var.valid?

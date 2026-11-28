@@ -250,7 +250,10 @@ class Api::V1::ConnectionsControllerTest < ActionDispatch::IntegrationTest
     Dir.mktmpdir do |dir|
       marker = File.join(dir, "marker")
       varx.distributions.destroy_all
-      varx.parameter.update!(init: "[\"$(touch${IFS}#{marker})\"]", lower: "", upper: "")
+      payload = "[\"$(touch${IFS}#{marker})\"]"
+      assert_raises(ActiveRecord::RecordInvalid) { varx.parameter.update!(init: payload) }
+      # simulate a value stored before validation got strict
+      varx.parameter.update_columns(init: payload, lower: "", upper: "")
       update_attrs = { role: "uncertain_var" }
       put api_v1_mda_connection_url(mda.id, conn, connection: update_attrs, requested_at: Time.now), as: :json, headers: @auth_headers
       assert_response :success

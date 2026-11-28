@@ -73,7 +73,7 @@ exit(-1)
 print("Error: You have to set bounds to the '<%= dv.name %>' design variable then update the run_doe.py script and retry.")
 exit(-1)
 <%- end -%>
-pb.model.add_design_var('<%= dv.name %>', lower=<%= dv.lower_py_value %>, upper=<%= dv.upper_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.units}'":"" %>)
+pb.model.add_design_var('<%= dv.name %>', lower=<%= dv.lower_py_value %>, upper=<%= dv.upper_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.escaped_units}'":"" %>)
 <%- end -%>
 
 # Run DOE 

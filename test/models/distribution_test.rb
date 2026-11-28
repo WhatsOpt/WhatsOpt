@@ -3,6 +3,15 @@
 require "test_helper"
 
 class DistributionTest < ActiveSupport::TestCase
+  test "should have float options" do
+    var = variables(:varx1_out)
+    assert Distribution.new(variable: var, **Distribution.normal_attrs(1.0, 2.5e-3)).valid?
+    payload = "__import__(chr(111)+chr(115)).system(chr(105)+chr(100))"
+    dist = Distribution.new(variable: var, kind: "Normal",
+                            options_attributes: [{ name: "mu", value: payload }, { name: "sigma", value: "1.0" }])
+    assert_not dist.valid?
+  end
+
   test "should be well formed" do
     dist = distributions(:singleton_u_uq)
     json = DistributionSerializer.new(dist).as_json

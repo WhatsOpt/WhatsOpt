@@ -66,6 +66,31 @@ class OpenmdaoGeneratorTest < ActiveSupport::TestCase
     end
   end
 
+  test "should not inject variable desc and units as code in generated python" do
+    @mda.openmdao_impl.update(use_units: true)
+    Variable.of_analysis(@mda).each do |v|
+      v.update!(desc: "\\'+str(__import__('os').getpid()))#\n__import__('os').getpid()",
+                units: "m'+str(__import__('os').getpid())+'")
+    end
+    ogen = WhatsOpt::OpenmdaoGenerator.new(@mda.reload)
+    Dir.mktmpdir do |dir|
+      ogen._generate_code(dir, with_server: false)
+      pyfiles = ogen.genfiles.select { |f| f.end_with?(".py") }
+      assert_not_empty pyfiles
+      # parse each file: __import__ may only appear inside string literals
+      script = <<~PY
+        import ast, sys
+        for f in sys.argv[1:]:
+            tree = ast.parse(open(f).read(), f)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Name) and node.id == "__import__":
+                    sys.exit("code injected in " + f)
+      PY
+      _out, err, status = Open3.capture3(WhatsOpt::OpenmdaoGenerator::PYTHON, "-c", script, *pyfiles)
+      assert status.success?, "python error: #{err}"
+    end
+  end
+
   test "should generate openmdao process for a singleton mda" do
     @mda = analyses(:singleton)
     @ogen = WhatsOpt::OpenmdaoGenerator.new(@mda, pkg_format: true)

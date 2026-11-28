@@ -5,6 +5,9 @@ class Solver < ActiveRecord::Base
 
   after_initialize :set_defaults
 
+  # Name is rendered in generated code (from openmdao.api import <name>)
+  validates :name, inclusion: { in: OpenmdaoAnalysisImpl::NONLINEAR_SOLVERS + OpenmdaoAnalysisImpl::LINEAR_SOLVERS }
+
   def runonce?
     name == "NonlinearRunOnce" || name == "LinearRunOnce"
   end

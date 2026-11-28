@@ -31,7 +31,7 @@ class <%= disc.impl.py_classname %>RandomVecDiscipline(om.ExplicitComponent):
 <%- else -%>
         <%= var.py_varname %> = <%= var.init_py_value %>
 <%- end -%>
-        self.add_input('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)<%- end %>
+        self.add_input('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)<%- end %>
 
 <%- disc.impl.numeric_output_vars.each do |var| %>
 <%- if @mda.is_egmdo_random_variable?(var) -%>
@@ -44,10 +44,10 @@ class <%= disc.impl.py_classname %>RandomVecDiscipline(om.ExplicitComponent):
 <%- disc.impl.numeric_output_vars.each do |var| -%>
         <%= var.py_varname %> = np.ones((self.n_cases, <%= var.dim %>)) 
 <%- if var.scaling.blank? -%>
-        self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+        self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <%- else -%>
         self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>',
-                        ref=<%= var.scaling_ref_py_value %>, ref0=<%= var.scaling_ref0_py_value %>, res_ref=<%= var.scaling_res_ref_py_value %><%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+                        ref=<%= var.scaling_ref_py_value %>, ref0=<%= var.scaling_ref0_py_value %>, res_ref=<%= var.scaling_res_ref_py_value %><%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <%- end -%>
 <%- end -%>
 
@@ -100,15 +100,15 @@ class <%= disc.impl.py_classname %>RandomVecDiscipline(om.ExplicitComponent):
 <%- else -%>
         <%= var.py_varname %> = <%= var.init_py_value %>
 <%- end -%>
-        self.add_input('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)<%- end %>
+        self.add_input('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)<%- end %>
 
 <%- disc.impl.numeric_output_vars.each do |var| -%>
         <%= var.py_varname %> = np.ones((self.n_cases, <%= var.dim %>)) 
 <%- if var.scaling.blank? -%>
-        self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+        self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <%- else -%>
         self.add_output('<%= var.py_varname %>', val=<%= var.py_varname %>, desc='<%= var.escaped_desc %>',
-                        ref=<%= var.scaling_ref_py_value %>, ref0=<%= var.scaling_ref0_py_value %>, res_ref=<%= var.scaling_res_ref_py_value %><%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+                        ref=<%= var.scaling_ref_py_value %>, ref0=<%= var.scaling_ref0_py_value %>, res_ref=<%= var.scaling_res_ref_py_value %><%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <%- end -%>
 <%- end -%>
 
@@ -158,7 +158,7 @@ class <%= @impl.py_classname %>RandomVecAnalysis(<%= @impl.parallel_group ? "om.
 
     def setup(self):
 <%- @mda.input_variables.each do |dv| -%>
-        self.set_input_defaults('<%= dv.name %>', val=<%= dv.init_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.units}'":"" %>)
+        self.set_input_defaults('<%= dv.name %>', val=<%= dv.init_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.escaped_units}'":"" %>)
 <%- end -%>
 <%- @mda.egmdo_random_variables.each do |v| -%>
         self.set_input_defaults('_xi_<%= v.name %>', val=np.zeros(self.n_cases))

@@ -21,4 +21,12 @@ class ScalingTest < ActiveSupport::TestCase
     s = Scaling.new(variable: @var, ref: "nan")
     assert_not s.valid?
   end
+
+  test "could not be python code" do
+    ["1\n+__import__('os').system('id')", "[\"__import__('os')\"]", "true"].each do |payload|
+      [:ref, :ref0, :res_ref].each do |attr|
+        assert_not Scaling.new(variable: @var, attr => payload).valid?, "#{attr}: #{payload.inspect}"
+      end
+    end
+  end
 end

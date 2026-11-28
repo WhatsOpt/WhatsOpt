@@ -25,12 +25,12 @@ class Scaling < ApplicationRecord
       _is_well_formed(res_ref, :res_ref)
     end
 
+    # Value is rendered as is as a Python expression in generated code: be strict
     def _is_well_formed(val, attr)
       return true if val.blank?
-      return true if /^[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?$/.match?(val)
-      JSON.parse(val).kind_of?(Array)
-    rescue JSON::ParserError
-      Rails.logger.warn "Scaling #{self.inspect} of variable #{variable.name}(#{variable.id}) is invalid"
-      errors.add(attr, "should not be badly formed (should be blank, float or array)")
+      return true if WhatsOpt::PythonUtils.float_literal?(val)
+      return true if WhatsOpt::PythonUtils.numeric_array_literal?(val)
+      Rails.logger.warn "Scaling #{self.inspect} of variable #{variable&.name}(#{variable&.id}) is invalid"
+      errors.add(attr, "should not be badly formed (should be blank, float or array of numbers)")
     end
 end

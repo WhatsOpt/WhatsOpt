@@ -168,6 +168,38 @@ module WhatsOpt
       raise ArrayParseError.new(e.message)
     end
 
+    # Values rendered as Python expressions in generated code must be checked
+    # with these predicates: anchors are \A and \z (not ^ and $ which match
+    # at any line boundary and let multi-line payloads through).
+    FLOAT_LITERAL = /\A[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?\z/
+    NUMERIC_ARRAY_CHARS = /\A[\[\]0-9eE.,+\-\s]*\z/
+
+    def self.float_literal?(str)
+      FLOAT_LITERAL.match?(str.to_s)
+    end
+
+    # true if str is a (possibly nested) JSON array containing only numbers
+    def self.numeric_array_literal?(str)
+      str = str.to_s
+      return false unless NUMERIC_ARRAY_CHARS.match?(str)
+      _numeric_array?(JSON.parse(str))
+    rescue JSON::ParserError
+      false
+    end
+
+    def self._numeric_array?(val)
+      val.is_a?(Array) && val.all? { |e| e.is_a?(Numeric) || _numeric_array?(e) }
+    end
+
+    PYSTRING_ESCAPES = { "\n" => "\\n", "\r" => "\\r", "\t" => "\\t" }.freeze
+
+    # Escape str to be safely rendered between quotes as a Python string literal
+    def self.escape_pystring(str)
+      str.to_s
+         .gsub(/[\\'"]/) { |c| "\\#{c}" }
+         .gsub(/[\x00-\x1f\x7f]/) { |c| PYSTRING_ESCAPES[c] || format("\\x%02x", c.ord) }
+    end
+
     def sanitize_pystring(str)
       str = str.gsub(/"/, "__DOUBLE_QUOTE__")
       str = str.gsub(/'/, "__QUOTE__")

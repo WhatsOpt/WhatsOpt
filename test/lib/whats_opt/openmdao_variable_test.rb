@@ -16,6 +16,14 @@ class OpenmdaoMappingTest < ActiveSupport::TestCase
     assert_equal "\\'description\\' (m)", @var.escaped_desc
   end
 
+  def test_should_escape_backslash_and_newline_in_description_and_units
+    @var = FakeOpenmdaoVariable.new("VAR2tesT", WhatsOpt::Variable::FLOAT_T, "1", :in,
+                                    "m'+str(__import__('os').getpid())+'", "\\'+str(__import__('os').getpid()))#\nnext")
+    assert_equal "\\\\\\'+str(__import__(\\'os\\').getpid()))#\\nnext (m\\'+str(__import__(\\'os\\').getpid())+\\')",
+                 @var.escaped_desc
+    assert_equal "m\\'+str(__import__(\\'os\\').getpid())+\\'", @var.escaped_units
+  end
+
   def test_should_have_a_description_without_unit
     @var = FakeOpenmdaoVariable.new("VAR2tesT", WhatsOpt::Variable::FLOAT_T, "1", :in, "", "description")
     assert_equal "description", @var.extended_desc

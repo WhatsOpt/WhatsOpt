@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "whats_opt/variable"
+require "whats_opt/python_utils"
 
 EXCLUDED_CHARS = '\\.\\=\\:\\/\\(\\)\\-\\|'
 
@@ -98,11 +99,11 @@ module WhatsOpt
     end
 
     def escaped_desc
-      s = ""
-      unless self.extended_desc.blank?
-        s = self.extended_desc.gsub("'", "\\\\'")
-      end
-      s
+      WhatsOpt::PythonUtils.escape_pystring(self.extended_desc)
+    end
+
+    def escaped_units
+      WhatsOpt::PythonUtils.escape_pystring(self.units)
     end
   end
 end

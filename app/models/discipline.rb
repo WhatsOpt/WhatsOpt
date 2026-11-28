@@ -32,8 +32,9 @@ class Discipline < ApplicationRecord
   accepts_nested_attributes_for :analysis_discipline, reject_if: :analysis_discipline_invalid?, allow_destroy: true
 
   validates :name, presence: true, allow_blank: false
-  validates :name, format: { with: /\A[a-zA-Z][_a-zA-Z0-9]*|__DRIVER__\z/, message: "%{value} is not a valid discipline name." }
-  validates :name, format: { with: /\A[^\/]*\z/, message: "%{value} is not a valid discipline name." }
+  # Name is rendered in generated code: no quote, backslash or newline allowed
+  validates :name, format: { with: /\A(?:[a-zA-Z][-_. a-zA-Z0-9]*|__DRIVER__)\z/, message: "%{value} is not a valid discipline name." }
+  validates :type, inclusion: { in: WhatsOpt::Discipline::TYPES }
 
   scope :driver, -> { where(type: WhatsOpt::Discipline::NULL_DRIVER) }
   scope :nodes, -> { where.not(type: WhatsOpt::Discipline::NULL_DRIVER) }

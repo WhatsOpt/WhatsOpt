@@ -82,7 +82,7 @@ exit(-1)
 print("Error: You have to set bounds to the '<%= dv.name %>' design variable then update the run_<%= @egmdo ? "eg" : "" %>mdo.py script code and retry.")
 exit(-1)
 <%- end -%>
-pb.model.add_design_var('<%= dv.name %>', lower=<%= dv.lower_py_value %>, upper=<%= dv.upper_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.units}'":"" %>)
+pb.model.add_design_var('<%= dv.name %>', lower=<%= dv.lower_py_value %>, upper=<%= dv.upper_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.escaped_units}'":"" %>)
 <%- end -%>
 
 <%- if @mda.objective_variables.empty? -%>
@@ -106,7 +106,7 @@ pb.model.add_constraint('<%= voi.name %>', lower=<%= voi.cstr_lower_py_value %>)
 pb.model.add_constraint('<%= voi.name %>', equals=<%= voi.cstr_init_py_value %>)
 <%- end -%>
 <%- @mda.bounded_constraint_variables.each do |voi| -%>
-pb.model.add_constraint('<%= voi.name %>', lower=<%= voi.cstr_lower_py_value %>, upper=<%= voi.cstr_upper_py_value %><%= @impl.use_units && !voi.units.blank? ? ", units='#{voi.units}'":"" %>)
+pb.model.add_constraint('<%= voi.name %>', lower=<%= voi.cstr_lower_py_value %>, upper=<%= voi.cstr_upper_py_value %><%= @impl.use_units && !voi.units.blank? ? ", units='#{voi.escaped_units}'":"" %>)
 <%- end -%>
 
 # Run optimizer

@@ -31,10 +31,10 @@ class <%= @impl.py_classname %>EgDiscipline(om.ExplicitComponent):
          
     def setup(self):
 <% @mda.input_variables.each do |var| -%>
-        self.add_input('<%= var.py_varname %>', val=<%= var.init_py_value %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+        self.add_input('<%= var.py_varname %>', val=<%= var.init_py_value %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <% end %>
 <% @mda.output_variables.each do |var| -%>
-        self.add_output('<%= var.py_varname %>', val=<%= var.init_py_value %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.units}'":"" %>)
+        self.add_output('<%= var.py_varname %>', val=<%= var.init_py_value %>, desc='<%= var.escaped_desc %>'<%= @impl.use_units && !var.units.blank? ? ", units='#{var.escaped_units}'":"" %>)
 <% end %>
         self.declare_partials('*', '*')
 
@@ -116,7 +116,7 @@ class <%= @impl.py_classname %>Egmda(om.Group):
 
     def setup(self):
 <%- @mda.input_variables.each do |dv| -%>
-        self.set_input_defaults('<%= dv.name %>', val=<%= dv.init_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.units}'":"" %>)
+        self.set_input_defaults('<%= dv.name %>', val=<%= dv.init_py_value %><%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.escaped_units}'":"" %>)
 <%- end %>
         self.add_subsystem('<%= @impl.py_classname %>', 
                            <%= @impl.py_classname %>EgDiscipline(

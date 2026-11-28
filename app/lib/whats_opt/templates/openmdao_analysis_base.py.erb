@@ -86,7 +86,7 @@ class <%= @impl.py_classname %>Base(<%= @impl.parallel_group ? "om.ParallelGroup
 
     def setup(self):<% @mda.input_variables.each do |dv| %>
         value, shape = ensure_compatible('<%= dv.name %>', <%= dv.init_py_value %> <%= dv.ndim > 0 ? ", shape=#{dv.shape}" : "" %>)
-        self.set_input_defaults('<%= dv.name %>', val=value <%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.units}'":"" %>)<% end -%>
+        self.set_input_defaults('<%= dv.name %>', val=value <%= @impl.use_units && !dv.units.blank? ? ", units='#{dv.escaped_units}'":"" %>)<% end -%>
 <% @mda.disciplines.nodes.each do |disc| %>
         self.add_subsystem('<%= disc.impl.py_modulename %>', self.create_<%= disc.impl.basename %>(),
                            promotes=[<%= disc.variables.map(&:py_varname).map{|v| "'#{v}'"}.join(', ') %>])<% end -%>

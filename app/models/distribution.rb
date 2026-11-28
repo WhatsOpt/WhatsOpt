@@ -10,6 +10,14 @@ class Distribution < ApplicationRecord
 
   validates :kind, presence: true, allow_blank: false
   validates :kind, inclusion: { in: DISTRIBUTIONS }
+  validate :options_are_numbers
+
+  def options_are_numbers
+    options.each do |opt|
+      next if opt.marked_for_destruction? || WhatsOpt::PythonUtils.float_literal?(opt.value)
+      errors.add(:options, "#{opt.name} value '#{opt.value}' should be a float")
+    end
+  end
 
   def nullified?
     kind == "none" || kind.blank?
