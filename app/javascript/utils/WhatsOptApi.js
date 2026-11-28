@@ -26,14 +26,6 @@ class WhatsOptApi {
     return this.url('/api_doc/v1/swagger.yaml');
   }
 
-  openmdaoChecking(mdaId, callback) {
-    const path = `/analyses/${mdaId}/openmdao_checking`;
-    axios
-      .post(this.apiUrl(path))
-      .then(callback)
-      .catch((error) => console.log(error));
-  }
-
   analyseSensitivity(opeId, callback) {
     const path = `/operations/${opeId}/sensitivity_analysis`;
     axios

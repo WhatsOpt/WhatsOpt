@@ -43,7 +43,7 @@ module WhatsOpt
       end
       _generate_main(pkg_dir, opts)
       _generate_run_scripts(gendir, opts)
-      if opts[:with_server] || (!@check_only && @mda.has_remote_discipline?(@remote_ip))
+      if opts[:with_server] || @mda.has_remote_discipline?(@remote_ip)
         raise NotYetImplementedError.new("Cannot generate code for server")
       end
       if opts[:with_egmdo] || @driver_name =~ /egmdo|egdoe/

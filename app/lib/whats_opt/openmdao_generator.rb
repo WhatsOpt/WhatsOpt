@@ -26,7 +26,6 @@ module WhatsOpt
       @whatsopt_url = whatsopt_url
       @api_key = api_key
       @remote_ip = remote_ip
-      @check_only = false
       @base_namespace = base_namespace
     end
 
@@ -63,25 +62,6 @@ module WhatsOpt
       end
     end
 
-    def check_mda_setup
-      ok, lines = false, []
-      @impl.set_as_root_module
-      Dir.mktmpdir("check_#{@impl.basename}_") do |dir|
-        # dir="/tmp/check" # for debug
-
-        @check_only = true
-        _generate_code(dir, with_server: false, with_runops: false)
-      rescue ServerGenerator::ThriftError => e
-        ok = false
-        lines = e.to_s.lines.map(&:chomp)
-      else
-        ok, log = _check_mda dir
-        lines = log.lines.map(&:chomp)
-      end
-      @impl.unset_root_module
-      return ok, lines
-    end
-
     def run(category = Operation::CAT_RUNONCE, sqlite_filename = nil)
       ok, lines = false, []
       Dir.mktmpdir("run_#{@impl.basename}_#{category}") do |dir|
@@ -105,22 +85,6 @@ module WhatsOpt
         method = self.to_run_method(category)
         _monitor_mda(dir, method, &block)
       end
-    end
-
-    def _check_mda(dir)
-      script = if split_plain_mode?
-        File.join(dir, "impl", @impl.py_filename)
-      else
-        File.join(dir, @impl.py_filename)
-      end
-      Rails.logger.info "#{PYTHON} #{script} --no-n2"
-      if split_plain_mode?
-        env = { "PYTHONPATH" => [dir, ENV["PYTHONPATH"]].compact.join(":") }
-        stdouterr, status = Open3.capture2e(env, PYTHON, script, "--no-n2")
-      else
-        stdouterr, status = Open3.capture2e(PYTHON, script, "--no-n2")
-      end
-      return status.success?, stdouterr
     end
 
     def _run_mda(dir, method)
@@ -159,7 +123,7 @@ module WhatsOpt
       end
       _generate_main(pkg_dir, opts)
       _generate_run_scripts(gendir, opts)
-      if opts[:with_server] || (!@check_only && @mda.has_remote_discipline?(@remote_ip))
+      if opts[:with_server] || @mda.has_remote_discipline?(@remote_ip)
         @sgen._generate_code(gendir, @server_host)
         @genfiles += @sgen.genfiles
       end

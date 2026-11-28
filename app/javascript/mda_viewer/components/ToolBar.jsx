@@ -3,17 +3,6 @@ import PropTypes from 'prop-types';
 import saveSvgAsPng from 'save-svg-as-png';
 import { select } from 'd3-selection';
 
-class OpenMDAOLogLine extends React.PureComponent {
-  render() {
-    const { line } = this.props;
-    return <div className="listing-line">{line}</div>;
-  }
-}
-
-OpenMDAOLogLine.propTypes = {
-  line: PropTypes.string.isRequired,
-};
-
 function _saveAsPng() {
   const elt = select('svg').node();
   const bbox = elt.getBBox();
@@ -77,31 +66,7 @@ function _exportCsvVariables(connections) {
 class ToolBar extends React.Component {
   constructor(props) {
     super(props);
-    this.state = {
-      checked: false,
-      loading: false,
-      statusOk: false,
-      log: [],
-    };
-
-    this._getStatus = this._getStatus.bind(this);
     this._exportCsv = this._exportCsv.bind(this);
-  }
-
-  _getStatus() {
-    const { api, mdaId } = this.props;
-    const { checked } = this.state;
-    if (!checked) {
-      this.setState({ loading: true });
-      api.openmdaoChecking(mdaId, (response) => {
-        this.setState({
-          loading: false,
-          checked: true,
-          statusOk: response.data.statusOk,
-          log: response.data.log,
-        });
-      });
-    }
   }
 
   _exportCsv() {
@@ -112,24 +77,6 @@ class ToolBar extends React.Component {
 
   render() {
     const { api, mdaId } = this.props;
-    const { log, statusOk, checked, loading } = this.state;
-
-    // eslint-disable-next-line react/no-array-index-key
-    const lines = log.map((l, i) => <OpenMDAOLogLine key={i} line={l} />);
-    let btnStatusClass = statusOk ? 'btn btn-success' : 'btn btn-warning';
-    let btnIcon = statusOk ? (
-      <i className="fa fa-check" />
-    ) : (
-      <i className="fa fa-exclamation-triangle" />
-    );
-    if (!checked) {
-      btnStatusClass = 'btn btn-info';
-      btnIcon = <i className="fa fa-question" />;
-    }
-    if (loading) {
-      btnStatusClass = 'btn btn-info';
-      btnIcon = <i className="fa fa-cog fa-spin" />;
-    }
     // analysis_exports controller
     const exportBase = `/analyses/${mdaId}/exports/new`;
     const hrefOm = api.url(`${exportBase}.openmdao`);
@@ -141,16 +88,6 @@ class ToolBar extends React.Component {
       <div>
         <div className="btn-toolbar" role="toolbar">
           <div className="btn-group me-2" role="group">
-            <button
-              className={btnStatusClass}
-              type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#collapseListing"
-              aria-expanded="false"
-              onClick={this._getStatus}
-            >
-              {btnIcon}
-            </button>
             <a className="btn btn-primary" href={hrefOm}>
               Export Openmdao
             </a>
@@ -201,11 +138,6 @@ class ToolBar extends React.Component {
                 </a>
               </li>
             </ul>
-          </div>
-        </div>
-        <div className="collapse" id="collapseListing">
-          <div className="card card-block">
-            <div className="listing">{lines}</div>
           </div>
         </div>
       </div>

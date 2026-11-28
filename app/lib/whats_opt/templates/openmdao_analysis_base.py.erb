@@ -29,7 +29,7 @@ from <%= @pkg_prefix %><%= a.impl.py_full_modulename %> import <%= a.impl.py_cla
 <% end -%>
 
 <% @mda.all_plain_disciplines.each do |disc| -%>
-<% if @check_only || disc.local?(@remote_ip) -%>
+<% if disc.local?(@remote_ip) -%>
 <% if @generator.split_plain_mode? -%>
 from <%= @generator.impl_import_prefix %><%= disc.impl.py_modulename %> import <%= disc.impl.py_classname %> 
 <% else -%>
@@ -49,7 +49,7 @@ class <%= @impl.py_classname %>FactoryBase():
     """
 <% @mda.all_plain_disciplines.each do |disc| %>
     def create_<%= disc.impl.snake_modulename %>(self):
-<% if (@check_only || disc.local?(@remote_ip)) -%>
+<% if disc.local?(@remote_ip) -%>
         return <%= disc.impl.py_classname %>()
 <% else -%>
         """ 
