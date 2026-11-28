@@ -243,6 +243,25 @@ class Api::V1::ConnectionsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "should not execute shell syntax in parameter init when setting uncertain role" do
+    varx = variables(:varx1_out)
+    conn = connections(:driver_x1_geo)
+    mda = conn.from.discipline.analysis
+    Dir.mktmpdir do |dir|
+      marker = File.join(dir, "marker")
+      varx.distributions.destroy_all
+      varx.parameter.update!(init: "[\"$(touch${IFS}#{marker})\"]", lower: "", upper: "")
+      update_attrs = { role: "uncertain_var" }
+      put api_v1_mda_connection_url(mda.id, conn, connection: update_attrs, requested_at: Time.now), as: :json, headers: @auth_headers
+      assert_response :success
+      assert_not File.exist?(marker)
+      varx.reload
+      distjson = (ActiveModelSerializers::SerializableResource.new(varx).as_json)[:distributions_attributes]
+      assert_equal ["Normal"], distjson.map { |d| d[:kind] }
+    end
+  end
+
+
   test "should set default normal distributions when setting uncertain role for a vector" do
     varz = variables(:varz_design_out)
     conn = connections(:driver_z_geo)

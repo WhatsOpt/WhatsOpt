@@ -105,12 +105,12 @@ HEADER
       # ["black", "ruff"].each do |formatter|
       ["ruff"].each do |formatter|
         cmd = if formatter == "ruff"
-          "#{PYTHON} -m #{formatter} format --line-length 100 #{dir}"
+          [PYTHON, "-m", formatter, "format", "--line-length", "100", dir.to_s]
         else
-          "#{PYTHON} -m #{formatter} --line-length 100 #{dir}"
+          [PYTHON, "-m", formatter, "--line-length", "100", dir.to_s]
         end
-        Rails.logger.info cmd
-        stdouterr, status = Open3.capture2e(cmd)
+        Rails.logger.info cmd.join(" ")
+        stdouterr, status = Open3.capture2e(*cmd)
         unless status.success?
           Rails.logger.warn "#{formatter.capitalize} formatting failed!"
           Rails.logger.warn "#{stdouterr}"
