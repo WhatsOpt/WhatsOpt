@@ -3,19 +3,18 @@ import { patchJson, refreshFromCurrentPage, setVisible } from '../utils/dom';
 const SPINNER_TIMEOUT = 1500; // ms
 
 class AnalysesIndex {
-  constructor(relRoot, apiKey, userId) {
+  constructor(relRoot, userId) {
     this.relRoot = relRoot;
-    this.apiKey = apiKey;
     this.userId = userId;
   }
 
   // Save user settings then refresh the analyses list,
   // showing the spinner if it takes some time.
   async updateSettings(settings) {
-    const { relRoot, apiKey, userId } = this;
+    const { relRoot, userId } = this;
     const timeout = setTimeout(() => setVisible('.spinner', true), SPINNER_TIMEOUT);
     try {
-      await patchJson(`${relRoot}/api/v1/users/${userId}`, apiKey, { user: { settings } });
+      await patchJson(`${relRoot}/api/v1/users/${userId}`, { user: { settings } });
       await refreshFromCurrentPage('#analyses');
     } catch (error) {
       console.error(error);

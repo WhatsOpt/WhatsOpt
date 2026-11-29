@@ -1,18 +1,26 @@
 // Small DOM/HTTP helpers for server-rendered pages (no jQuery).
 
 /**
- * PATCH a JSON body to the WhatsOpt API with token authentication.
+ * CSRF token of the page, required by the API for session authenticated requests.
+ * @returns {string} token from the csrf-token meta tag, '' if missing
+ */
+export function csrfToken() {
+  return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+}
+
+/**
+ * PATCH a JSON body to the WhatsOpt API, authenticated by the session cookie.
  * @param {string} url - API endpoint URL
- * @param {string} apiKey - user API key
  * @param {object} body - payload, sent as JSON
  * @returns {Promise<Response>} the successful response
  * @throws {Error} with the API error message when the request fails
  */
-export async function patchJson(url, apiKey, body) {
+export async function patchJson(url, body) {
   const response = await fetch(url, {
     method: 'PATCH',
+    credentials: 'same-origin',
     headers: {
-      Authorization: `Token ${apiKey}`,
+      'X-CSRF-Token': csrfToken(),
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },

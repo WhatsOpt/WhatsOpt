@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client';
 
 import SwaggerApiDoc from 'api_doc_viewer';
 import WhatsOptApi from '../utils/WhatsOptApi';
-import { readData } from '../utils/dom';
 
 document.addEventListener('DOMContentLoaded', () => {
   const csrfToken = document.getElementsByName('csrf-token')[0].getAttribute('content');
@@ -12,10 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
     .getAttribute('content');
 
   const runnerElt = document.getElementById('apidoc');
-  const apiKey = readData(runnerElt, 'apiKey');
-  // const wsServer = readData(runnerElt, 'wsServer');
 
-  const api = new WhatsOptApi(csrfToken, apiKey, relativeUrlRoot);
+  const api = new WhatsOptApi(csrfToken, relativeUrlRoot);
 
   const root = createRoot(runnerElt);
   root.render(<SwaggerApiDoc api={api} />);

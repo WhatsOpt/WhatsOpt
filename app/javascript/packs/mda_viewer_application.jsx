@@ -16,12 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const mdaViewerElt = document.getElementById('mda-viewer');
   const mda = readData(mdaViewerElt, 'mda');
   const isEditing = readData(mdaViewerElt, 'isEditing');
-  const apiKey = readData(mdaViewerElt, 'apiKey');
   const members = readData(mdaViewerElt, 'members');
   const coOwners = readData(mdaViewerElt, 'coOwners');
   const currentUser = readData(mdaViewerElt, 'currentUser');
 
-  const api = new WhatsOptApi(csrfToken, apiKey, relativeUrlRoot, mda.updated_at);
+  const api = new WhatsOptApi(csrfToken, relativeUrlRoot, mda.updated_at);
 
   const root = createRoot(mdaViewerElt);
   root.render(

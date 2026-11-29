@@ -17,7 +17,7 @@ class Api::V1::ExportsController < Api::ApiController
     case format
     when "openmdao", "openmdao_pkg"
       ogen = WhatsOpt::OpenmdaoGenerator.new(mda, whatsopt_url: whatsopt_url, pkg_format: (format == "openmdao_pkg"),
-                                             api_key: current_user.api_key, remote_ip: request.remote_ip)
+                                             remote_ip: request.remote_ip)
       content, filename = ogen.generate(user_agent: user_agent, with_run: with_run, with_server: with_server,
                                         with_egmdo: with_egmdo, with_runops: with_runops, with_unittests: with_unittests)
       send_data content, filename: filename

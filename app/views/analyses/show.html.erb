@@ -51,6 +51,6 @@
 </h1>
 <div class="mb-2" style="font-size: 0.75rem"><%= badges(@mda) %></div>
 
-<div id="mda-viewer" data-mda="<%= @mda.to_whatsopt_ui_json %>" data-is-editing="false" data-api-key="<%=current_user.api_key%>"></div>
+<div id="mda-viewer" data-mda="<%= @mda.to_whatsopt_ui_json %>" data-is-editing="false"></div>
 
 <%= append_javascript_pack_tag 'mda_viewer_application' %>

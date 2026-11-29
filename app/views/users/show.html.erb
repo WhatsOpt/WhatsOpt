@@ -9,7 +9,14 @@
   <tr>
     <th class="align-middle">Api Key</th>
     <td class="align-middle">
-      <div id="user-api-key"><%= @user.api_key %></div>
+      <div id="user-api-key-hidden" class="text-muted">
+        Only a hash of your API key is stored, it cannot be displayed.
+        Use Reset to get a new key (the current one stops working).
+      </div>
+      <div id="user-api-key-new" hidden>
+        <code id="user-api-key"></code>
+        <div class="text-warning small">Copy this key now (e.g. for <code>wop login</code>): it will not be shown again.</div>
+      </div>
     </td>
     <td class="align-middle"><button id="reset-api-key" type="button" class="btn btn-primary">Reset</button></td>
   </tr>

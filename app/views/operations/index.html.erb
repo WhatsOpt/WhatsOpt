@@ -31,7 +31,7 @@
 	      <td><%= time_ago_in_words(ope.updated_at) %> ago</td>
 	      <td>
           <% if policy(ope).update? %>
-            <a href='#' name="edit-name" class="d-inline btn btn-light btn-inverse btn-sm" title="Edit name" data-api-key="<%=current_user.api_key%>" data-ope-id="<%= ope.id %>" data-ope-name="<%= ope.name %>" data-bs-toggle="modal" data-bs-target="#editModal">
+            <a href='#' name="edit-name" class="d-inline btn btn-light btn-inverse btn-sm" title="Edit name" data-ope-id="<%= ope.id %>" data-ope-name="<%= ope.name %>" data-bs-toggle="modal" data-bs-target="#editModal">
               <i class="fa fa-edit"></i> 
             </a> 
 	          <%= link_to operation_path(ope), method: :delete, 

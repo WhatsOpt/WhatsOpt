@@ -32,10 +32,18 @@ class Api::ApiController < ActionController::Base
 
   private
     def authenticate
-      authenticate_or_request_with_http_token("WhatsOpt") do |token, _options|
-        user = User.find_by(api_key: token)
-        # same rule as web sign in: deactivated (or restricted) users are rejected
-        @current_user = user if user&.active_for_authentication?
+      if request.authorization.present?
+        # wop, scripts: API key
+        authenticate_or_request_with_http_token("WhatsOpt") do |token, _options|
+          user = User.find_by_api_key(token)
+          # same rule as web sign in: deactivated (or restricted) users are rejected
+          @current_user = user if user&.active_for_authentication?
+        end
+      else
+        # browser frontend: Devise session. Non-GET requests without a valid CSRF token
+        # have their session emptied by protect_from_forgery with: :null_session
+        @current_user = warden.user(:user)
+        request_http_token_authentication("WhatsOpt") unless @current_user
       end
     end
 

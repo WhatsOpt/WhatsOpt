@@ -14,10 +14,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const plotterElt = document.getElementById('plotter');
   const mda = readData(plotterElt, 'mda');
   const ope = readData(plotterElt, 'ope');
-  const apiKey = readData(plotterElt, 'apiKey');
   const uqMode = readData(plotterElt, 'uqMode');
 
-  const api = new WhatsOptApi(csrfToken, apiKey, relativeUrlRoot);
+  const api = new WhatsOptApi(csrfToken, relativeUrlRoot);
 
   const root = createRoot(plotterElt);
   root.render(<Plotter mda={mda} ope={ope} api={api} uqMode={uqMode} />);

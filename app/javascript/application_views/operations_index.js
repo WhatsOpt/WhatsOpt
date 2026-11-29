@@ -39,9 +39,9 @@ class OperationsIndex {
 
     document.querySelector('button[data-save="true"]').addEventListener('click', async () => {
       const newName = input.value;
-      const { opeId, apiKey } = invoker.dataset;
+      const { opeId } = invoker.dataset;
       try {
-        await patchJson(`${relRoot}/api/v1/operations/${opeId}`, apiKey, {
+        await patchJson(`${relRoot}/api/v1/operations/${opeId}`, {
           operation: { name: newName },
         });
         document.querySelectorAll(`a[id="${opeId}"]`).forEach((link) => {

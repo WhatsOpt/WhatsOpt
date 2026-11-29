@@ -16,7 +16,8 @@ class ApiDocsControllerTest < ActionDispatch::IntegrationTest
     sign_in user
     get api_doc_url
     assert_response :success
-    assert_select "#apidoc[data-api-key=?]", user.api_key
+    assert_select "#apidoc"
+    assert_select "[data-api-key]", count: 0
     get "/api_doc/v1/swagger.yaml"
     assert_response :success
     assert_match(/openapi/, response.body)

@@ -62,9 +62,19 @@ class User < ActiveRecord::Base
     @need_to_know_expert
   end
 
+  # API keys are stored as SHA-256 digests (random 128-bit keys: no need for a slow hash)
+  def self.digest_api_key(key)
+    Digest::SHA256.hexdigest(key.to_s)
+  end
+
+  def self.find_by_api_key(key)
+    key.blank? ? nil : find_by(api_key_digest: digest_api_key(key))
+  end
+
+  # Return the new plain key (shown once), nil if not saved
   def reset_api_key!
-    generate_api_key
-    save
+    key = generate_api_key
+    save ? key : nil
   end
 
   def active_for_authentication?
@@ -89,10 +99,15 @@ class User < ActiveRecord::Base
   end
 
   private
+    # set api_key_digest of a new random key and return the plain key
     def generate_api_key
-      begin
-        self.api_key = SecureRandom.hex
-      end while self.class.exists?(api_key: api_key)
+      loop do
+        key = SecureRandom.hex
+        digest = self.class.digest_api_key(key)
+        next if self.class.exists?(api_key_digest: digest)
+        self.api_key_digest = digest
+        return key
+      end
     end
 
     def initialize_defaults

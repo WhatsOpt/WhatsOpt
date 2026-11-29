@@ -5,24 +5,24 @@ admin:
 user1:
   login: john
   email: john.doe@onera.fr
-  api_key: FriendlyApiKey
+  api_key_digest: <%= Digest::SHA256.hexdigest("FriendlyApiKey") %>
 
 user2:
   login: bob
   email: bob.smith@onera.fr
-  api_key: FriendlyApiKeyUser2
+  api_key_digest: <%= Digest::SHA256.hexdigest("FriendlyApiKeyUser2") %>
   
 user3:
   login: charles
   email: charles.smith@onera.fr
-  api_key: FriendlyApiKeyUser3
+  api_key_digest: <%= Digest::SHA256.hexdigest("FriendlyApiKeyUser3") %>
 
 user4:
   login: davina
   email: davina.davis@onera.fr
-  api_key: FriendlyApiKeyUser4
+  api_key_digest: <%= Digest::SHA256.hexdigest("FriendlyApiKeyUser4") %>
 
 user5:
   login: peter
   email: peter.pan@onera.fr
-  api_key: FriendlyApiKeyUser5
+  api_key_digest: <%= Digest::SHA256.hexdigest("FriendlyApiKeyUser5") %>

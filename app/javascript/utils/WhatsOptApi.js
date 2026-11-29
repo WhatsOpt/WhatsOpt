@@ -3,13 +3,12 @@ import axios from 'axios';
 const API_URL = '/api/v1';
 
 class WhatsOptApi {
-  constructor(csrfToken, apiKey, relativeUrlRoot, requested_at) {
+  // Requests are authenticated by the session cookie (same origin) and the CSRF token
+  constructor(csrfToken, relativeUrlRoot, requested_at) {
     this.csrfToken = csrfToken;
-    this.apiKey = apiKey;
     this.requested_at = requested_at || Date.now();
     axios.defaults.headers.common['X-CSRF-Token'] = csrfToken;
     axios.defaults.headers.common.Accept = 'application/json';
-    axios.defaults.headers.common.Authorization = `Token ${apiKey}`;
     this.relativeUrlRoot = relativeUrlRoot;
   }
 

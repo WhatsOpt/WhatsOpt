@@ -1,4 +1,4 @@
-import { patchJson, refreshFromCurrentPage } from '../utils/dom';
+import { patchJson } from '../utils/dom';
 
 class UserShow {
   constructor(relRoot, userId) {
@@ -9,10 +9,13 @@ class UserShow {
   start() {
     const { relRoot, userId } = this;
     document.getElementById('reset-api-key').addEventListener('click', async () => {
-      const apiKey = document.getElementById('user-api-key').textContent.trim();
       try {
-        await patchJson(`${relRoot}/api/v1/users/${userId}/api_key`, apiKey, {});
-        await refreshFromCurrentPage('#user-api-key');
+        // only the key digest is stored: the new key is returned once
+        const response = await patchJson(`${relRoot}/api/v1/users/${userId}/api_key`, {});
+        const { api_key: apiKey } = await response.json();
+        document.getElementById('user-api-key').textContent = apiKey;
+        document.getElementById('user-api-key-hidden').hidden = true;
+        document.getElementById('user-api-key-new').hidden = false;
       } catch (error) {
         console.error(error);
       }
