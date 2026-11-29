@@ -243,6 +243,19 @@ class Api::V1::ConnectionsControllerTest < ActionDispatch::IntegrationTest
   end
 
 
+  test "should reject deactivated user when setting uncertain role" do
+    users(:user1).update_columns(deactivated: true)
+    varx = variables(:varx1_out)
+    conn = connections(:driver_x1_geo)
+    mda = conn.from.discipline.analysis
+    init_before = varx.parameter.init
+    put api_v1_mda_connection_url(mda.id, conn, connection: { role: "uncertain_var" }, requested_at: Time.now),
+        as: :json, headers: @auth_headers
+    assert_response :unauthorized
+    assert_equal init_before, varx.parameter.reload.init
+    assert_not_equal "uncertain_var", conn.reload.role
+  end
+
   test "should not execute shell syntax in parameter init when setting uncertain role" do
     varx = variables(:varx1_out)
     conn = connections(:driver_x1_geo)

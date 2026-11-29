@@ -13,6 +13,23 @@ class Api::V1::AnalysesControllerTest < ActionDispatch::IntegrationTest
     @disc = @mda.disciplines.nodes.first
   end
 
+  test "should reject api key of a deactivated user" do
+    @user1.update_columns(deactivated: true)
+    get api_v1_mdas_url, as: :json, headers: @auth_headers
+    assert_response :unauthorized
+    put api_v1_mda_url(@mda), params: { analysis: { name: "Renamed" }, requested_at: Time.now }, as: :json, headers: @auth_headers
+    assert_response :unauthorized
+    assert_not_equal "Renamed", @mda.reload.name
+    @user1.update_columns(deactivated: false)
+    get api_v1_mdas_url, as: :json, headers: @auth_headers
+    assert_response :success
+  end
+
+  test "should reject unknown api key" do
+    get api_v1_mdas_url, as: :json, headers: { "Authorization" => "Token unknown" }
+    assert_response :unauthorized
+  end
+
   test "should get only owned root authorized mdas" do
     get api_v1_mdas_url, as: :json, headers: @auth_headers
     assert_response :success

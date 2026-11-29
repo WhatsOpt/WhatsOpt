@@ -32,8 +32,10 @@ class Api::ApiController < ActionController::Base
 
   private
     def authenticate
-      authenticate_or_request_with_http_token("WhatsOpt") do |token, options|
-        @current_user = User.where(api_key: token).first
+      authenticate_or_request_with_http_token("WhatsOpt") do |token, _options|
+        user = User.find_by(api_key: token)
+        # same rule as web sign in: deactivated (or restricted) users are rejected
+        @current_user = user if user&.active_for_authentication?
       end
     end
 
