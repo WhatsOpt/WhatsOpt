@@ -7,9 +7,11 @@ Rswag::Api.configure do |c|
   # that it's configured to generate files in the same folder
   c.openapi_root = Rails.root.to_s + "/swagger"
 
-  # Inject a lamda function to alter the returned Swagger prior to serialization
-  # The function will have access to the rack env for the current request
-  # For example, you could leverage this to dynamically assign the "host" property
-  #
-  # c.swagger_filter = lambda { |swagger, env| swagger['host'] = env['HTTP_HOST'] }
+  # API doc "Try it out" must target the server the doc is served from:
+  # without CORS, requests to any other host are blocked by the browser.
+  # A relative URL is resolved by swagger-ui against the page origin.
+  c.swagger_filter = lambda do |swagger, _env|
+    swagger["servers"] = [{ "url" => Rails.application.config.relative_url_root.presence || "/",
+                            "description" => "This server" }]
+  end
 end

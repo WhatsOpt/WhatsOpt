@@ -20,6 +20,8 @@ class ApiDocsControllerTest < ActionDispatch::IntegrationTest
     get "/api_doc/v1/swagger.yaml"
     assert_response :success
     assert_match(/openapi/, response.body)
+    # Try it out must call this server (no CORS for other hosts)
+    assert_equal [{ "url" => "/", "description" => "This server" }], YAML.safe_load(response.body)["servers"]
   end
 
   test "should not send CORS headers" do
