@@ -16,7 +16,6 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1, defaults: { format: :json } do
-      resource :api_doc, only: [:show]
       resources :analyses, shallow: true, as: :mdas, only: [:index, :show, :create, :update] do
         resources :disciplines, only: [:index, :create, :update, :destroy], shallow: false
         resources :connections, only: [:create, :update, :destroy], shallow: false
@@ -47,5 +46,8 @@ Rails.application.routes.draw do
   end
   root to: redirect("users/sign_in")
 
-  mount Rswag::Api::Engine => "/api_doc"
+  # swagger files used by the API doc page: signed in users only
+  authenticate :user do
+    mount Rswag::Api::Engine => "/api_doc"
+  end
 end

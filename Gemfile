@@ -88,9 +88,6 @@ gem "devise_ldap_authenticatable"
 gem "rolify"
 gem "pundit"
 
-# support CORS
-gem "rack-cors", ">=1.0.5"
-
 # Analysis as a tree
 gem "ancestry"
 
@@ -135,4 +132,3 @@ gem "csv"
 
 # Fix stringio version required by passenger in production
 gem "stringio", "3.1.1"
-

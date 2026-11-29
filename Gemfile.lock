@@ -302,9 +302,6 @@ GEM
     rack (3.2.8)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
-    rack-cors (3.0.0)
-      logger
-      rack (>= 3.0.14)
     rack-proxy (2.0.1)
       rack (>= 2.0, < 4)
     rack-session (2.1.2)
@@ -565,7 +562,6 @@ DEPENDENCIES
   puma (~> 8.0)
   pundit
   rack-attack
-  rack-cors (>= 1.0.5)
   rails (~> 8.0)
   rolify
   rspec-rails

@@ -7,7 +7,7 @@ class ApplicationController < ActionController::Base
 
   # Authentication
   rescue_from DeviseLdapAuthenticatable::LdapException, with: :user_not_authenticated
-  before_action :authenticate_user!, unless: :api_docs_controller?
+  before_action :authenticate_user!
 
   rescue_from User::RestrictedServerException, with: :user_not_authorized
 
@@ -30,11 +30,7 @@ class ApplicationController < ActionController::Base
       redirect_back(fallback_location: root_path)
     end
 
-    def api_docs_controller?
-      controller_name == "api_docs"
-    end
-
     def no_authorization_verify?
-      devise_controller? || api_docs_controller?
+      devise_controller?
     end
 end
