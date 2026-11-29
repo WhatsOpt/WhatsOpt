@@ -6,6 +6,14 @@ require "whats_opt/gemseo_generator"
 
 # Used by the browser
 class AnalysisExportsController < ApplicationController
+  # The HTML export is a standalone page with inline script and style (XDSM viewer)
+  content_security_policy do |policy|
+    policy.script_src :self, :unsafe_inline
+    policy.style_src :self, :unsafe_inline
+  end
+  # a nonce in script-src would make browsers ignore 'unsafe-inline'
+  before_action { request.content_security_policy_nonce_directives = [] }
+
   def new
     mda_id = params[:mda_id]
     format = params[:format]

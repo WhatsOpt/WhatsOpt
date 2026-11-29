@@ -53,8 +53,4 @@
 
 <div id="mda-viewer" data-mda="<%= @mda.to_whatsopt_ui_json %>" data-is-editing="false" data-api-key="<%=current_user.api_key%>"></div>
 
-<script>
-  var API_KEY = "<%=current_user.api_key%>"
-</script>
-
 <%= append_javascript_pack_tag 'mda_viewer_application' %>

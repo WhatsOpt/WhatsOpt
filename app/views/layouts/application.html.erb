@@ -77,11 +77,11 @@
     <%= yield %>
   </div>
 
-  <script>
+  <%= javascript_tag nonce: true do %>
   document.addEventListener('DOMContentLoaded', () => {
     <%= yield :document_ready %>
   });
-  </script>
+  <% end %>
 
   <footer class="footer">
     <small>
