@@ -8,7 +8,7 @@ module DesignProjectsHelper
       if policy(mda).show?
         res += link_to mda.name, mda_path(mda)
       else
-        res += mda.name
+        res += ERB::Util.html_escape(mda.name)
       end
       res += "</span>"
     end

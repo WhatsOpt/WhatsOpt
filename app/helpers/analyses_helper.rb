@@ -35,7 +35,7 @@ module AnalysesHelper
       if policy(analysis).show?
         res += link_to ope.name, operation_path(ope)
       else
-        res += ope.name
+        res += ERB::Util.html_escape(ope.name)
       end
       res += "</span>"
     end
@@ -65,17 +65,14 @@ module AnalysesHelper
     raw(res)
   end
 
+  # logins are escaped by safe_join
   def owners(analysis)
-    res = "<span class='me-2'>#{analysis.owner.login}"
-    analysis.co_owners.each_with_index do |u, i|
-      if i + 1 == analysis.co_owners.size
-        res += "<span class='me-2'> and #{u.login}"
-      else
-        res += "<span class='me-2'>, #{u.login}"
-      end
+    co_owners = analysis.co_owners.to_a
+    parts = [analysis.owner.login]
+    co_owners.each_with_index do |u, i|
+      parts << (i + 1 == co_owners.size ? " and " : ", ") << u.login
     end
-    res += "</span>"
-    raw(res)
+    content_tag(:span, safe_join(parts), class: "me-2")
   end
 
   def analysis_access(analysis)

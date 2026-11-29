@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "tempfile"
+require "open3"
 
 class WhatsOpt::AnalysisDiff
   def self.compare(mda1, mda2)
@@ -12,7 +13,8 @@ class WhatsOpt::AnalysisDiff
     str2 = JSON.pretty_generate(AnalysisDiffSerializer.new(mda2).as_json)
     mda2_file.write(str2)
     mda2_file.flush
-    res = `diff --unified=100 #{mda1_file.path} #{mda2_file.path}`
+    # no shell: file paths passed as arguments
+    res, _status = Open3.capture2("diff", "--unified=100", mda1_file.path, mda2_file.path)
     res
 ensure
   mda1_file.close
