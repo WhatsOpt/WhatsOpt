@@ -5,14 +5,14 @@ defaults: &defaults
   thrift_cmd:  thrift
   # Content-Security-Policy: when true (default) browsers only report violations
   # in the console, set to false to enforce the policy
-  # csp_report_only: true
+  csp_report_only: false
   # Limits of the anonymous XDSM endpoint used by `wop show` (defaults below)
-  # xdsm_limits:
-  #   max_body_bytes: 5242880
-  #   max_disciplines: 500
-  #   max_variables: 20000
-  #   max_depth: 10
-  #   requests_per_minute: 30
+  xdsm_limits:
+    max_body_bytes: 5242880
+    max_disciplines: 500
+    max_variables: 20000
+    max_depth: 10
+    requests_per_minute: 30
 
 development:
   <<: *defaults
@@ -21,7 +21,4 @@ test:
   <<: *defaults
 
 production:
-  enable_ldap: false
-  restrict_access: false 
-  python_cmd:  python
-  thrift_cmd:  thrift
+  <<: *defaults
