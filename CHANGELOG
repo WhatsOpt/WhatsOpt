@@ -1,5 +1,23 @@
 <h1>CHANGELOG</h1>
 
+<h3>2.1.3 (30/11/2026)</h3>
+<ul>
+  <li>Security: fix code injection in generated Python code (stricter validation of names, types, init/bounds/scaling values, distribution options and endpoint hosts, escaping of descriptions and units)</li>
+  <li>Security: fix command injection when parsing array values</li>
+  <li>Security: fix authorization bypass allowing to compare, export, copy or list members of analyses the user cannot see</li>
+  <li>Security: API keys are stored as digests and no longer embedded in pages: a new key is displayed once on reset, existing keys keep working</li>
+  <li>Security: reject deactivated users on the API</li>
+  <li>Security: remove OpenMDAO checking feature (server-side execution of generated code)</li>
+  <li>Security: bound anonymous XDSM requests used by <code>wop show</code> (size limits, rate limit, bounded cache)</li>
+  <li>Security: remove CORS, API documentation requires sign in</li>
+  <li>Security: add a Content-Security-Policy, report-only by default (<code>csp_report_only</code> in configuration.yml)</li>
+  <li>API documentation "Try it out" calls the current server</li>
+  <li>Fix distribution modal selection for vector variables</li>
+  <li>[Tech] Remove jQuery</li>
+  <li>[Tech] Remove rack-cors dependency</li>
+  <li>[Tech] New configuration options: <code>csp_report_only</code>, <code>xdsm_limits</code> (see configuration.yml.example)</li>
+</ul>
+
 <h3>2.1.2 (16/11/2026)</h3>
 <ul>
   <li>Fix analyses list refresh (All/Mine, Oldest/Newest, project scope) and API key reset with jQuery 4</li>
